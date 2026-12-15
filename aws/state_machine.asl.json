@@ -1,0 +1,33 @@
+{
+  "Comment": "IPL serverless pipeline: validate -> transform -> verify in Athena",
+  "StartAt": "Validate",
+  "States": {
+    "Validate": {
+      "Type": "Task", "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {"FunctionName": "ipl-pipeline", "Payload": {"step": "validate", "bucket.$": "$.bucket"}},
+      "ResultSelector": {"bucket.$": "$.Payload.bucket"}, "ResultPath": "$.validated",
+      "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 5, "MaxAttempts": 3, "BackoffRate": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "PipelineFailed"}],
+      "Next": "Transform"
+    },
+    "Transform": {
+      "Type": "Task", "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {"FunctionName": "ipl-pipeline", "Payload": {"step": "transform", "bucket.$": "$.bucket"}},
+      "ResultPath": "$.transformed", "TimeoutSeconds": 600,
+      "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "PipelineFailed"}],
+      "Next": "VerifyInAthena"
+    },
+    "VerifyInAthena": {
+      "Type": "Task", "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {
+        "QueryString": "SELECT COUNT(*) AS deliveries FROM ipl.fact_delivery",
+        "WorkGroup": "primary",
+        "QueryExecutionContext": {"Database": "ipl"},
+        "ResultConfiguration": {"OutputLocation.$": "States.Format('s3://{}/athena-results/', $.bucket)"}
+      },
+      "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "PipelineFailed"}],
+      "End": true
+    },
+    "PipelineFailed": {"Type": "Fail", "Error": "IPLPipelineError", "Cause": "See the failed step in the execution history"}
+  }
+}
