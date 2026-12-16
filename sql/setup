@@ -1,0 +1,22 @@
+# Setup (SQL Server)
+
+1. Run `python python/etl.py`. It writes six clean CSVs to `data/clean`.
+2. In SSMS, create a database called `ipl`. Right-click it, choose Tasks, then Import Flat File, and import `dim_team`, `dim_player`, `dim_venue`, `fact_match` and `fact_delivery` from `data/clean`. Keep each table name the same as its file name.
+3. Run these once:
+
+```sql
+ALTER TABLE fact_delivery ALTER COLUMN is_legal_ball int;
+ALTER TABLE fact_delivery ALTER COLUMN is_wicket int;
+
+CREATE VIEW fact_team_match AS
+SELECT match_id, season, team1_key AS team_key,
+       CASE WHEN winner_key = team1_key THEN 1 ELSE 0 END AS won
+FROM fact_match WHERE winner_key IS NOT NULL
+UNION ALL
+SELECT match_id, season, team2_key,
+       CASE WHEN winner_key = team2_key THEN 1 ELSE 0 END
+FROM fact_match WHERE winner_key IS NOT NULL;
+```
+
+4. Run `case_studies_tsql.sql`.
+5. Open `powerbi/IPL_Dashboard.pbix`. Power BI reads from SQL Server (`localhost\SQLEXPRESS`, database `ipl`) and loads `dim_date.csv` from `data/clean`.
