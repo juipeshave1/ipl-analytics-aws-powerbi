@@ -1,4 +1,5 @@
 # IPL Analytics: from raw cricket data to a Power BI dashboard
+![Overview](docs/overview.png)
 
 An end-to-end data project on 17 seasons of the Indian Premier League (2008-2024): **1,095 matches and 260,920 ball-by-ball deliveries**, cleaned with Python, modelled as a star schema, queried with SQL, orchestrated on AWS, and presented in Power BI.
 
