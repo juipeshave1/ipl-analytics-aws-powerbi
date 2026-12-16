@@ -1,0 +1,10 @@
+# Power BI dashboard
+
+Three-page dashboard on 17 seasons of IPL data (1,095 matches, 260,920 deliveries), built on a star schema in SQL Server.
+
+- Overview: matches, runs, run rate, sixes, toss impact, wins by team
+- Players: strike rate by phase, top run scorers, bowler economy against wickets
+- Venues and toss: chase win % by ground and the toss advantage over time
+
+Open `IPL_Dashboard.pbix` in Power BI Desktop (free, Windows).
+Performance (Performance analyzer, Desktop): DAX queries return in about 10 ms median; visuals load in about 225 ms median.
