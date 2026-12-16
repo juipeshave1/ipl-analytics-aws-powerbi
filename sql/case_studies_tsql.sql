@@ -1,6 +1,7 @@
 -- IPL case studies: SQL Server (T-SQL) version
 -- Run in SSMS against the database 'ipl' (tables: fact_match, fact_delivery, dim_player, dim_team, dim_venue)
 
+
 -- Q1. Does winning the toss win the match? By season, with a rolling 3-season average
 WITH decided AS (
   SELECT season, CASE WHEN toss_winner_key = winner_key THEN 1 ELSE 0 END AS toss_winner_won
